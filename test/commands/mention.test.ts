@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Mention, MentionSource, MentionStatus } from '../../src/api/types.js';
+import type * as Core from '../../src/core/index.js';
 
 const state = vi.hoisted(() => ({ defaults: {} as Record<string, unknown> }));
 
@@ -13,7 +14,7 @@ vi.mock('../../src/api/client.js', () => ({
 }));
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return {
     ...actual,
     profileDefaults: () => state.defaults,
@@ -52,8 +53,7 @@ const build = (): Command => {
 
 const run = (argv: string[]): Promise<unknown> => build().parseAsync(argv, { from: 'user' });
 
-const payload = (): { data: unknown; meta?: Record<string, unknown> } =>
-  JSON.parse(stdout) as { data: unknown; meta?: Record<string, unknown> };
+const payload = (): { data: unknown; meta?: Record<string, unknown> } => JSON.parse(stdout) as { data: unknown; meta?: Record<string, unknown> };
 
 const mention = (overrides: Partial<Mention> = {}): Mention => ({
   id: '8f2c1b0e-1111-2222-3333-444455556666',
@@ -161,7 +161,7 @@ describe('buildFilterQuery', () => {
         includeLow: true,
         keyword: ['reddit monitoring'],
         source: ['HACKERNEWS'],
-      }),
+      })
     ).toEqual({
       websiteId: 'ws_1',
       statuses: ['NEW', 'APPROVED'],
@@ -218,9 +218,7 @@ describe('row helpers', () => {
 
   it('prefers publishedAt, then ingestedAt', () => {
     expect(mentionDate(mention({ publishedAt: null, ingestedAt: null, createdAt: null }))).toBeNull();
-    expect(
-      mentionDate(mention({ publishedAt: null, ingestedAt: '2026-09-01T00:00:00.000Z' }))?.toISOString(),
-    ).toBe('2026-09-01T00:00:00.000Z');
+    expect(mentionDate(mention({ publishedAt: null, ingestedAt: '2026-09-01T00:00:00.000Z' }))?.toISOString()).toBe('2026-09-01T00:00:00.000Z');
   });
 });
 
@@ -241,14 +239,7 @@ describe('tail flag validation', () => {
 describe('the mention command tree', () => {
   it('registers every verb with its aliases', () => {
     const command = build().commands.find((entry) => entry.name() === 'mention');
-    expect(command?.commands.map((entry) => entry.name())).toEqual([
-      'list',
-      'count',
-      'show',
-      'status',
-      'explain',
-      'tail',
-    ]);
+    expect(command?.commands.map((entry) => entry.name())).toEqual(['list', 'count', 'show', 'status', 'explain', 'tail']);
     expect(command?.aliases()).toContain('mentions');
     expect(command?.commands.find((entry) => entry.name() === 'list')?.aliases()).toContain('ls');
     expect(command?.commands.find((entry) => entry.name() === 'show')?.aliases()).toContain('get');
@@ -257,20 +248,8 @@ describe('the mention command tree', () => {
   it('gives list, count, show and tail the same filter flags', () => {
     const command = build().commands.find((entry) => entry.name() === 'mention');
     for (const name of ['list', 'count', 'show', 'tail']) {
-      const flags = command?.commands
-        .find((entry) => entry.name() === name)
-        ?.options.map((option) => option.long);
-      expect(flags).toEqual(
-        expect.arrayContaining([
-          '--site',
-          '--status',
-          '--bucket',
-          '--include-low',
-          '--min-score',
-          '--keyword',
-          '--source',
-        ]),
-      );
+      const flags = command?.commands.find((entry) => entry.name() === name)?.options.map((option) => option.long);
+      expect(flags).toEqual(expect.arrayContaining(['--site', '--status', '--bucket', '--include-low', '--min-score', '--keyword', '--source']));
     }
   });
 });
@@ -279,20 +258,7 @@ describe('mention list', () => {
   it('sends the repeatable filters as arrays and pages with limit and offset', async () => {
     vi.mocked(client.listMentions).mockResolvedValue(page([mention()], 213));
 
-    await run([
-      'mention',
-      'list',
-      '--bucket',
-      'HIGH',
-      '--bucket',
-      'VERY_HIGH',
-      '--status',
-      'NEW',
-      '--sort',
-      'RELEVANCE',
-      '--limit',
-      '5',
-    ]);
+    await run(['mention', 'list', '--bucket', 'HIGH', '--bucket', 'VERY_HIGH', '--status', 'NEW', '--sort', 'RELEVANCE', '--limit', '5']);
 
     expect(client.listMentions).toHaveBeenCalledWith({
       statuses: ['NEW'],
@@ -309,9 +275,7 @@ describe('mention list', () => {
 
     await run(['mentions', '--min-score', '70', '--status', 'NEW', '--json']);
 
-    expect(client.listMentions).toHaveBeenCalledWith(
-      expect.objectContaining({ minScore: 70, statuses: ['NEW'] }),
-    );
+    expect(client.listMentions).toHaveBeenCalledWith(expect.objectContaining({ minScore: 70, statuses: ['NEW'] }));
   });
 
   it('applies the profile default site', async () => {
@@ -320,9 +284,7 @@ describe('mention list', () => {
 
     await run(['mention', 'list']);
 
-    expect(client.listMentions).toHaveBeenCalledWith(
-      expect.objectContaining({ websiteId: 'ws_4f21' }),
-    );
+    expect(client.listMentions).toHaveBeenCalledWith(expect.objectContaining({ websiteId: 'ws_4f21' }));
   });
 
   it('refuses a limit above 500 with exit 2 before any request', async () => {
@@ -413,9 +375,7 @@ describe('mention show', () => {
 
 describe('mention explain', () => {
   it('turns a 404 into a not-found error that names the mention', async () => {
-    vi.mocked(client.explainMention).mockRejectedValue(
-      new ApiError({ status: 404, body: { statusCode: 404, message: 'Mention not found' } }),
-    );
+    vi.mocked(client.explainMention).mockRejectedValue(new ApiError({ status: 404, body: { statusCode: 404, message: 'Mention not found' } }));
 
     await expect(run(['mention', 'explain', 'ghost'])).rejects.toMatchObject({
       exitCode: 4,

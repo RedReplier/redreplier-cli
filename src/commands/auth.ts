@@ -43,10 +43,7 @@ function domainsOf(websites: readonly Website[]): string[] {
 }
 
 function activeKeywordsOf(websites: readonly Website[]): number {
-  return websites.reduce(
-    (total, website) => total + website.keywords.filter((keyword) => keyword.status === 'ACTIVE').length,
-    0,
-  );
+  return websites.reduce((total, website) => total + website.keywords.filter((keyword) => keyword.status === 'ACTIVE').length, 0);
 }
 
 async function readStdin(): Promise<string> {
@@ -74,7 +71,7 @@ export function assertTokenShape(token: string): void {
       exitCode: ExitCode.AUTH,
       code: 'wrong_token_prefix',
       hint: `Create one at ${PRODUCT.tokensUrl}`,
-    },
+    }
   );
 }
 
@@ -183,10 +180,10 @@ export function registerAuthCommands(program: Command): void {
         });
       }
 
-      const confirmed = await promptConfirm(
-        options.all ? `Remove all ${targets.length} profiles?` : `Remove profile "${name}"?`,
-        { assumeYes: globals.yes === true, initialValue: false },
-      );
+      const confirmed = await promptConfirm(options.all ? `Remove all ${targets.length} profiles?` : `Remove profile "${name}"?`, {
+        assumeYes: globals.yes === true,
+        initialValue: false,
+      });
       if (!confirmed) {
         print('Nothing removed.');
         return;
@@ -229,30 +226,20 @@ export function registerAuthCommands(program: Command): void {
                 resetSeconds: rateLimit.reset ?? 0,
               },
             }
-          : undefined,
+          : undefined
       );
 
       printKeyValues([
         ['profile', profile.name],
         ['token', `${redactToken(profile.token)} (from ${describeTokenSource(profile.tokenSource)})`],
         ['api', profile.apiUrl],
-        [
-          'sites',
-          `${websites.length} ${websites.length === 1 ? 'site' : 'sites'}${
-            domains.length > 0 ? `  (${domains.join(', ')})` : ''
-          }`,
-        ],
+        ['sites', `${websites.length} ${websites.length === 1 ? 'site' : 'sites'}${domains.length > 0 ? `  (${domains.join(', ')})` : ''}`],
         ['keywords', `${keywords} active`],
         ...(typeof profile.defaults.defaultSite === 'string'
           ? [['default site', `${profile.defaults.defaultSite}  (from config.json)`] as [string, string]]
           : []),
         ...(rateLimit?.remaining !== undefined && rateLimit.limit !== undefined
-          ? [
-              [
-                'limits',
-                `${rateLimit.remaining} of ${rateLimit.limit} requests left this minute`,
-              ] as [string, string],
-            ]
+          ? [['limits', `${rateLimit.remaining} of ${rateLimit.limit} requests left this minute`] as [string, string]]
           : []),
       ]);
       hint('There is no /me endpoint, so this is read back from your monitored sites.');

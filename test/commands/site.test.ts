@@ -98,9 +98,7 @@ describe('site update', () => {
   });
 
   it('refuses --ignore together with --clear-ignore', async () => {
-    await expect(
-      run(['site', 'update', 'ws_1', '--ignore', 'hiring', '--clear-ignore']),
-    ).rejects.toMatchObject({ exitCode: 2 });
+    await expect(run(['site', 'update', 'ws_1', '--ignore', 'hiring', '--clear-ignore'])).rejects.toMatchObject({ exitCode: 2 });
     expect(client.updateWebsite).not.toHaveBeenCalled();
   });
 

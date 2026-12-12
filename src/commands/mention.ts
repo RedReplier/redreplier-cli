@@ -107,20 +107,11 @@ export function normalizeSort(value: string): MentionSort {
 
 const collect = (value: string, previous: string[] = []): string[] => [...previous, value];
 
-const collectStatus = (value: string, previous: MentionStatus[] = []): MentionStatus[] => [
-  ...previous,
-  normalizeStatus(value),
-];
+const collectStatus = (value: string, previous: MentionStatus[] = []): MentionStatus[] => [...previous, normalizeStatus(value)];
 
-const collectBucket = (value: string, previous: RelevanceBucket[] = []): RelevanceBucket[] => [
-  ...previous,
-  normalizeBucket(value),
-];
+const collectBucket = (value: string, previous: RelevanceBucket[] = []): RelevanceBucket[] => [...previous, normalizeBucket(value)];
 
-const collectSource = (value: string, previous: MentionSource[] = []): MentionSource[] => [
-  ...previous,
-  normalizeSource(value),
-];
+const collectSource = (value: string, previous: MentionSource[] = []): MentionSource[] => [...previous, normalizeSource(value)];
 
 export interface FilterOptions {
   site?: string;
@@ -246,9 +237,7 @@ async function hiddenLowRelevance(filters: MentionFilterQuery, total: number): P
 
 async function runList(options: ListOptions): Promise<void> {
   const filters = buildFilterQuery({ ...options, site: resolveSite(options.site) });
-  const limit = options.limit === undefined
-    ? DEFAULT_LIMIT
-    : validateLimit(options.limit, MENTION_LIMIT_MIN, MENTION_LIMIT_MAX);
+  const limit = options.limit === undefined ? DEFAULT_LIMIT : validateLimit(options.limit, MENTION_LIMIT_MIN, MENTION_LIMIT_MAX);
   const offset = validateOffset(options.offset);
   const sort = options.sort;
 
@@ -273,9 +262,7 @@ async function runList(options: ListOptions): Promise<void> {
     mentions = paged.items;
     total = paged.total;
   } else {
-    const response = await withProgress('Loading mentions…', () =>
-      listMentions({ ...filters, sort, limit, offset }),
-    );
+    const response = await withProgress('Loading mentions…', () => listMentions({ ...filters, sort, limit, offset }));
     mentions = response.mentions;
     total = response.total;
     hasMore = response.offset + response.mentions.length < response.total;
@@ -307,11 +294,7 @@ async function runList(options: ListOptions): Promise<void> {
   if (options.includeLow !== true) {
     const hidden = await hiddenLowRelevance(filters, total ?? mentions.length);
     if (hidden > 0) {
-      hint(
-        `${hidden} mention${hidden === 1 ? '' : 's'} below the site’s minimum score ${
-          hidden === 1 ? 'is' : 'are'
-        } hidden. Add --include-low.`,
-      );
+      hint(`${hidden} mention${hidden === 1 ? '' : 's'} below the site’s minimum score ${hidden === 1 ? 'is' : 'are'} hidden. Add --include-low.`);
     }
   }
 }
@@ -343,9 +326,7 @@ async function findMention(id: string, filters: MentionFilterQuery): Promise<Men
       limit: MENTION_LIMIT_MAX,
       offset,
     });
-    const found = response.mentions.find(
-      (mention) => mention.id === id || mention.id.startsWith(id),
-    );
+    const found = response.mentions.find((mention) => mention.id === id || mention.id.startsWith(id));
     if (found) return found;
     if (response.mentions.length === 0) return undefined;
     if (offset + response.mentions.length >= response.total) return undefined;
@@ -359,9 +340,7 @@ function printMention(mention: Mention): void {
   const header = [
     sourceLabel(mention),
     date === null ? 'unknown time' : formatRelative(date),
-    mention.relevanceScore === null
-      ? 'unscored'
-      : `score ${mention.relevanceScore}${bucket === null ? '' : ` (${bucket})`}`,
+    mention.relevanceScore === null ? 'unscored' : `score ${mention.relevanceScore}${bucket === null ? '' : ` (${bucket})`}`,
     mention.status,
   ].join(' · ');
 
@@ -371,9 +350,7 @@ function printMention(mention: Mention): void {
     ['keyword', mention.keyword || '—'],
     ['author', authorLabel(mention)],
     ['url', mention.url ?? '—'],
-    ...(date === null
-      ? []
-      : [['posted', formatAbsolute(date, { timezone: systemTimeZone() })] as [string, string]]),
+    ...(date === null ? [] : [['posted', formatAbsolute(date, { timezone: systemTimeZone() })] as [string, string]]),
     ...(mention.tags.length > 0 ? [['tags', mention.tags.join(', ')] as [string, string]] : []),
   ]);
 
@@ -387,13 +364,7 @@ function printMention(mention: Mention): void {
   }
   if (mention.relevanceReason) {
     print('');
-    print(
-      dim(
-        mention.relevanceScore === null
-          ? 'why it was scored'
-          : `why it scored ${mention.relevanceScore}`,
-      ),
-    );
+    print(dim(mention.relevanceScore === null ? 'why it was scored' : `why it scored ${mention.relevanceScore}`));
     printParagraph(mention.relevanceReason, '    ');
   }
   if (mention.aiReplySuggestion) {
@@ -419,9 +390,7 @@ async function explainOrNotFound(id: string, notFoundHint: string): Promise<Ment
 async function runShow(id: string, options: FilterOptions & { explain?: boolean }): Promise<void> {
   const mention = options.explain
     ? await explainOrNotFound(id, 'drop --explain to page through /mentions instead')
-    : await withProgress('Searching mentions…', () =>
-        findMention(id, buildFilterQuery({ ...options, site: resolveSite(options.site) })),
-      );
+    : await withProgress('Searching mentions…', () => findMention(id, buildFilterQuery({ ...options, site: resolveSite(options.site) })));
 
   if (!mention) {
     throw notFoundError('Mention not found in this workspace', `${PRODUCT.binName} mention list --limit 20`);
@@ -437,9 +406,7 @@ async function runShow(id: string, options: FilterOptions & { explain?: boolean 
 
 async function runStatus(id: string, rawStatus: string): Promise<void> {
   const status = normalizeStatus(rawStatus);
-  const mention = await withProgress('Updating status…', () =>
-    updateMentionStatus(id, { status }),
-  );
+  const mention = await withProgress('Updating status…', () => updateMentionStatus(id, { status }));
 
   if (isMachine()) {
     printResult('mention.status', mention);
@@ -476,7 +443,7 @@ export function parseTailInterval(value: string | undefined): number {
   if (!Number.isInteger(seconds) || seconds < TAIL_INTERVAL_FLOOR_S) {
     throw usageError(
       `--interval must be a whole number of ${TAIL_INTERVAL_FLOOR_S} seconds or more, got "${value}"`,
-      'every poll spends from the 600 requests per minute budget',
+      'every poll spends from the 600 requests per minute budget'
     );
   }
   return seconds;
@@ -531,7 +498,7 @@ async function runTail(options: TailOptions): Promise<void> {
     print(
       `Tailing new mentions ${
         filters.websiteId === undefined ? 'for every site' : `for site ${formatId(filters.websiteId)}`
-      }${filters.minScore === undefined ? '' : `, score ≥ ${filters.minScore}`}, every ${intervalSeconds}s. Ctrl-C to stop.`,
+      }${filters.minScore === undefined ? '' : `, score ≥ ${filters.minScore}`}, every ${intervalSeconds}s. Ctrl-C to stop.`
     );
   }
 
@@ -556,7 +523,7 @@ async function runTail(options: TailOptions): Promise<void> {
             String(mention.relevanceScore ?? '—').padStart(3),
             sourceLabel(mention).padEnd(12),
             oneLine(mention.title ?? mention.contentText),
-          ].join('  '),
+          ].join('  ')
         );
       }
 
@@ -572,9 +539,7 @@ async function runTail(options: TailOptions): Promise<void> {
       try {
         await updateMentionStatus(mention.id, { status: 'APPROVED' });
       } catch (error) {
-        warn(
-          `could not approve ${mention.id}: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        warn(`could not approve ${mention.id}: ${error instanceof Error ? error.message : String(error)}`);
       }
     },
   });
@@ -593,10 +558,7 @@ const withFilterOptions = (command: Command): Command =>
     .option('--to <date>', 'upper bound on ingestion time');
 
 export function registerMentionCommands(program: Command): void {
-  const mention = program
-    .command('mention')
-    .alias('mentions')
-    .description('lead mentions found across Reddit, Hacker News, X and Bluesky');
+  const mention = program.command('mention').alias('mentions').description('lead mentions found across Reddit, Hacker News, X and Bluesky');
 
   withFilterOptions(mention.command('list', { isDefault: true }))
     .alias('ls')

@@ -15,11 +15,7 @@ beforeEach(() => {
 
 describe('endpoint mapping', () => {
   const cases: [string, () => Promise<unknown>, Record<string, unknown>][] = [
-    [
-      'listWebsites',
-      () => client.listWebsites(),
-      { method: 'GET', path: '/websites' },
-    ],
+    ['listWebsites', () => client.listWebsites(), { method: 'GET', path: '/websites' }],
     [
       'getWebsite',
       () => client.getWebsite('4f21a0c8-1d3e-4b77-9f0a-6c2b81e5d930'),
@@ -146,11 +142,7 @@ describe('endpoint mapping', () => {
         idempotent: true,
       },
     ],
-    [
-      'previewActivatePendingKeywords',
-      () => client.previewActivatePendingKeywords(),
-      { method: 'GET', path: '/keywords/activate-pending/preview' },
-    ],
+    ['previewActivatePendingKeywords', () => client.previewActivatePendingKeywords(), { method: 'GET', path: '/keywords/activate-pending/preview' }],
     [
       'previewKeywordBilling',
       () => client.previewKeywordBilling({ desiredKeywordCount: 25 }),
@@ -160,11 +152,7 @@ describe('endpoint mapping', () => {
         query: { desiredKeywordCount: 25 },
       },
     ],
-    [
-      'getKeywordChangeUsage',
-      () => client.getKeywordChangeUsage(),
-      { method: 'GET', path: '/keywords/change-usage' },
-    ],
+    ['getKeywordChangeUsage', () => client.getKeywordChangeUsage(), { method: 'GET', path: '/keywords/change-usage' }],
     [
       'listMentions',
       () =>
@@ -191,11 +179,7 @@ describe('endpoint mapping', () => {
         },
       },
     ],
-    [
-      'listMentions without arguments',
-      () => client.listMentions(),
-      { method: 'GET', path: '/mentions', query: {} },
-    ],
+    ['listMentions without arguments', () => client.listMentions(), { method: 'GET', path: '/mentions', query: {} }],
     [
       'countMentions',
       () =>
@@ -212,11 +196,7 @@ describe('endpoint mapping', () => {
         },
       },
     ],
-    [
-      'countMentions without arguments',
-      () => client.countMentions(),
-      { method: 'GET', path: '/mentions/count', query: {} },
-    ],
+    ['countMentions without arguments', () => client.countMentions(), { method: 'GET', path: '/mentions/count', query: {} }],
     [
       'updateMentionStatus',
       () =>
@@ -238,11 +218,7 @@ describe('endpoint mapping', () => {
         idempotent: true,
       },
     ],
-    [
-      'getAlertSettings',
-      () => client.getAlertSettings(),
-      { method: 'GET', path: '/alert-settings' },
-    ],
+    ['getAlertSettings', () => client.getAlertSettings(), { method: 'GET', path: '/alert-settings' }],
     [
       'updateAlertSettings',
       () => client.updateAlertSettings({ enabled: false, cadenceMinutes: 60 }),
@@ -252,11 +228,7 @@ describe('endpoint mapping', () => {
         body: { enabled: false, cadenceMinutes: 60 },
       },
     ],
-    [
-      'getMeanMarketerConfig',
-      () => client.getMeanMarketerConfig(),
-      { method: 'GET', path: '/mean-marketer/config' },
-    ],
+    ['getMeanMarketerConfig', () => client.getMeanMarketerConfig(), { method: 'GET', path: '/mean-marketer/config' }],
     [
       'updateMeanMarketerConfig',
       () => client.updateMeanMarketerConfig({ enabled: true, minScore: 75 }),
@@ -266,16 +238,8 @@ describe('endpoint mapping', () => {
         body: { enabled: true, minScore: 75 },
       },
     ],
-    [
-      'pollMeanMarketer',
-      () => client.pollMeanMarketer(),
-      { method: 'POST', path: '/mean-marketer/poll' },
-    ],
-    [
-      'resetMeanMarketer',
-      () => client.resetMeanMarketer(),
-      { method: 'POST', path: '/mean-marketer/reset', idempotent: true },
-    ],
+    ['pollMeanMarketer', () => client.pollMeanMarketer(), { method: 'POST', path: '/mean-marketer/poll' }],
+    ['resetMeanMarketer', () => client.resetMeanMarketer(), { method: 'POST', path: '/mean-marketer/reset', idempotent: true }],
   ];
 
   it.each(cases)('%s', async (_name, call, expected) => {

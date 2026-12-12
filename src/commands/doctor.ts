@@ -53,12 +53,7 @@ function checkNode(): Check {
   const current = process.versions.node;
   return compareSemver(current, NODE_FLOOR) >= 0
     ? check('node', 'pass', `v${current} (>= ${NODE_FLOOR})`)
-    : check(
-        'node',
-        'fail',
-        `v${current} is below ${NODE_FLOOR}`,
-        'Install Node 22.12 or newer from https://nodejs.org',
-      );
+    : check('node', 'fail', `v${current} is below ${NODE_FLOOR}`, 'Install Node 22.12 or newer from https://nodejs.org');
 }
 
 async function checkRelease(): Promise<Check> {
@@ -111,12 +106,7 @@ function checkCredentials(): Check {
   const mode = credentialsMode() ?? 0;
   const printable = mode.toString(8).padStart(4, '0');
   if (process.platform !== 'win32' && (mode & 0o077) !== 0) {
-    return check(
-      'credentials',
-      'fail',
-      `${path} is mode ${printable}, other users can read your token`,
-      `chmod 600 ${path}`,
-    );
+    return check('credentials', 'fail', `${path} is mode ${printable}, other users can read your token`, `chmod 600 ${path}`);
   }
   return check('credentials', 'pass', `${path} (${printable})`);
 }
@@ -147,23 +137,14 @@ async function pingApi(apiUrl: string, token: string | undefined): Promise<Check
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    return [
-      check('api', 'fail', `${apiUrl} unreachable: ${reason}`, 'Check your network, a proxy, or --api-url'),
-    ];
+    return [check('api', 'fail', `${apiUrl} unreachable: ${reason}`, 'Check your network, a proxy, or --api-url')];
   }
 
   const elapsed = Date.now() - started;
   const checks: Check[] = [];
 
   if (response.status === 401 || response.status === 403) {
-    checks.push(
-      check(
-        'api',
-        'fail',
-        `${apiUrl} answered ${response.status}, the token was rejected`,
-        `${PRODUCT.binName} login`,
-      ),
-    );
+    checks.push(check('api', 'fail', `${apiUrl} answered ${response.status}, the token was rejected`, `${PRODUCT.binName} login`));
   } else if (!response.ok) {
     checks.push(check('api', 'fail', `${apiUrl} answered ${response.status}`));
   } else {
@@ -190,9 +171,9 @@ async function pingApi(apiUrl: string, token: string | undefined): Promise<Check
             'clock',
             'fail',
             `this machine is ${size}s ${skew > 0 ? 'ahead of' : 'behind'} the server`,
-            'Turn on network time sync on this machine',
+            'Turn on network time sync on this machine'
           )
-        : check('clock', 'pass', `${size}s from the server clock`),
+        : check('clock', 'pass', `${size}s from the server clock`)
     );
   } else {
     checks.push(check('clock', 'warn', 'the API sent no Date header'));
@@ -240,19 +221,10 @@ export function registerDoctorCommand(program: Command): void {
         token = profile.token;
         apiUrl = profile.apiUrl;
         profileName = profile.name;
-        checks.push(
-          check('token', 'pass', `${redactToken(profile.token)} from ${describeTokenSource(profile.tokenSource)}`),
-        );
+        checks.push(check('token', 'pass', `${redactToken(profile.token)} from ${describeTokenSource(profile.tokenSource)}`));
       } catch (error) {
         profileName = globals.profile ?? profileName;
-        checks.push(
-          check(
-            'token',
-            'fail',
-            error instanceof Error ? error.message : String(error),
-            `${PRODUCT.binName} login`,
-          ),
-        );
+        checks.push(check('token', 'fail', error instanceof Error ? error.message : String(error), `${PRODUCT.binName} login`));
       }
 
       checks.push(check('api url', 'pass', `${apiUrl} (from ${describeApiUrlSource(resolveApiUrl().source)})`));
@@ -280,11 +252,7 @@ export function registerDoctorCommand(program: Command): void {
         if (entry.fix) print(`    ${' '.repeat(width)}  ${dim(`fix: ${entry.fix}`)}`);
       }
       print('');
-      print(
-        failures.length === 0
-          ? 'No problems found.'
-          : `${failures.length} ${failures.length === 1 ? 'problem' : 'problems'} found.`,
-      );
+      print(failures.length === 0 ? 'No problems found.' : `${failures.length} ${failures.length === 1 ? 'problem' : 'problems'} found.`);
 
       if (failures.length > 0) process.exitCode = ExitCode.GENERIC;
     });

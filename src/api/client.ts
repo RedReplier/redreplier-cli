@@ -29,25 +29,18 @@ import type {
 
 const segment = (value: string): string => encodeURIComponent(value);
 
-export const listWebsites = (): Promise<WebsiteListResponse> =>
-  request<WebsiteListResponse>({ method: 'GET', path: '/websites' });
+export const listWebsites = (): Promise<WebsiteListResponse> => request<WebsiteListResponse>({ method: 'GET', path: '/websites' });
 
-export const getWebsite = (websiteId: string): Promise<Website> =>
-  request<Website>({ method: 'GET', path: `/websites/${segment(websiteId)}` });
+export const getWebsite = (websiteId: string): Promise<Website> => request<Website>({ method: 'GET', path: `/websites/${segment(websiteId)}` });
 
-export const createWebsite = (
-  createWebsiteRequest: CreateWebsiteRequest,
-): Promise<Website> =>
+export const createWebsite = (createWebsiteRequest: CreateWebsiteRequest): Promise<Website> =>
   request<Website>({
     method: 'POST',
     path: '/websites',
     body: createWebsiteRequest,
   });
 
-export const updateWebsite = (
-  websiteId: string,
-  updateWebsiteRequest: UpdateWebsiteRequest,
-): Promise<Website> =>
+export const updateWebsite = (websiteId: string, updateWebsiteRequest: UpdateWebsiteRequest): Promise<Website> =>
   request<Website>({
     method: 'PATCH',
     path: `/websites/${segment(websiteId)}`,
@@ -60,29 +53,21 @@ export const deleteWebsite = (websiteId: string): Promise<DeletedResponse> =>
     path: `/websites/${segment(websiteId)}`,
   });
 
-export const analyzeWebsiteDescription = (
-  analyzeWebsiteRequest: AnalyzeWebsiteRequest,
-): Promise<AnalyzeWebsiteResponse> =>
+export const analyzeWebsiteDescription = (analyzeWebsiteRequest: AnalyzeWebsiteRequest): Promise<AnalyzeWebsiteResponse> =>
   request<AnalyzeWebsiteResponse>({
     method: 'POST',
     path: '/websites/analyze-description',
     body: analyzeWebsiteRequest,
   });
 
-export const addKeywords = (
-  websiteId: string,
-  addKeywordsRequest: AddKeywordsRequest,
-): Promise<Website> =>
+export const addKeywords = (websiteId: string, addKeywordsRequest: AddKeywordsRequest): Promise<Website> =>
   request<Website>({
     method: 'POST',
     path: `/websites/${segment(websiteId)}/keywords`,
     body: addKeywordsRequest,
   });
 
-export const editKeyword = (
-  keywordId: string,
-  editKeywordRequest: EditKeywordRequest,
-): Promise<Keyword> =>
+export const editKeyword = (keywordId: string, editKeywordRequest: EditKeywordRequest): Promise<Keyword> =>
   request<Keyword>({
     method: 'PATCH',
     path: `/keywords/${segment(keywordId)}`,
@@ -116,47 +101,36 @@ export const activatePendingKeywords = (): Promise<WebsiteListResponse> =>
     idempotent: true,
   });
 
-export const previewActivatePendingKeywords =
-  (): Promise<KeywordBillingPreview> =>
-    request<KeywordBillingPreview>({
-      method: 'GET',
-      path: '/keywords/activate-pending/preview',
-    });
+export const previewActivatePendingKeywords = (): Promise<KeywordBillingPreview> =>
+  request<KeywordBillingPreview>({
+    method: 'GET',
+    path: '/keywords/activate-pending/preview',
+  });
 
-export const previewKeywordBilling = (
-  keywordBillingPreviewQuery: KeywordBillingPreviewQuery,
-): Promise<KeywordBillingPreview> =>
+export const previewKeywordBilling = (keywordBillingPreviewQuery: KeywordBillingPreviewQuery): Promise<KeywordBillingPreview> =>
   request<KeywordBillingPreview>({
     method: 'GET',
     path: '/keywords/billing-preview',
     query: keywordBillingPreviewQuery,
   });
 
-export const getKeywordChangeUsage = (): Promise<QuotaUsage> =>
-  request<QuotaUsage>({ method: 'GET', path: '/keywords/change-usage' });
+export const getKeywordChangeUsage = (): Promise<QuotaUsage> => request<QuotaUsage>({ method: 'GET', path: '/keywords/change-usage' });
 
-export const listMentions = (
-  listMentionsQuery: ListMentionsQuery = {},
-): Promise<MentionListResponse> =>
+export const listMentions = (listMentionsQuery: ListMentionsQuery = {}): Promise<MentionListResponse> =>
   request<MentionListResponse>({
     method: 'GET',
     path: '/mentions',
     query: listMentionsQuery,
   });
 
-export const countMentions = (
-  countMentionsQuery: CountMentionsQuery = {},
-): Promise<MentionCountResponse> =>
+export const countMentions = (countMentionsQuery: CountMentionsQuery = {}): Promise<MentionCountResponse> =>
   request<MentionCountResponse>({
     method: 'GET',
     path: '/mentions/count',
     query: countMentionsQuery,
   });
 
-export const updateMentionStatus = (
-  mentionId: string,
-  updateMentionStatusRequest: UpdateMentionStatusRequest,
-): Promise<Mention> =>
+export const updateMentionStatus = (mentionId: string, updateMentionStatusRequest: UpdateMentionStatusRequest): Promise<Mention> =>
   request<Mention>({
     method: 'PATCH',
     path: `/mentions/${segment(mentionId)}/status`,
@@ -170,12 +144,9 @@ export const explainMention = (mentionId: string): Promise<Mention> =>
     idempotent: true,
   });
 
-export const getAlertSettings = (): Promise<AlertSettings> =>
-  request<AlertSettings>({ method: 'GET', path: '/alert-settings' });
+export const getAlertSettings = (): Promise<AlertSettings> => request<AlertSettings>({ method: 'GET', path: '/alert-settings' });
 
-export const updateAlertSettings = (
-  updateAlertSettingsRequest: UpdateAlertSettingsRequest,
-): Promise<AlertSettings> =>
+export const updateAlertSettings = (updateAlertSettingsRequest: UpdateAlertSettingsRequest): Promise<AlertSettings> =>
   request<AlertSettings>({
     method: 'PUT',
     path: '/alert-settings',
@@ -188,9 +159,7 @@ export const getMeanMarketerConfig = (): Promise<MeanMarketerConfig> =>
     path: '/mean-marketer/config',
   });
 
-export const updateMeanMarketerConfig = (
-  updateMeanMarketerConfigRequest: UpdateMeanMarketerConfigRequest,
-): Promise<MeanMarketerConfig> =>
+export const updateMeanMarketerConfig = (updateMeanMarketerConfigRequest: UpdateMeanMarketerConfigRequest): Promise<MeanMarketerConfig> =>
   request<MeanMarketerConfig>({
     method: 'PUT',
     path: '/mean-marketer/config',

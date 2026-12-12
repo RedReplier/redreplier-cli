@@ -173,14 +173,14 @@ Grammar is noun then verb, space-separated. `ls` works wherever `list` does, `rm
 
 ### site
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `site list` | | Every monitored site, its keyword counts, whether it has a description and how many phrases it ignores. Listing only reads |
-| `site get <id>` | | The site, its ignore list and its full keyword table with statuses |
-| `site create` | `--url`, `--name`, `-k/--keyword`, `--description`, `--no-analyze` | Without `--description` the server scrapes the URL and spends one AI generation, so it confirms first. `--description @file` reads a file and `-` reads stdin. Keywords land `PENDING` until `keyword activate-pending` or a freed slot promotes them. `--no-analyze` sends `description: ""`, which skips the scrape and the AI generation. The site has no description, so its mentions stay unscored until `site update --description` adds one |
-| `site update <id>` | `--name`, `--description`, `--ignore`, `--clear-ignore` | Existing mentions are not rescored. `--ignore` is repeatable, one word or phrase per flag (up to 100, 255 characters each), and replaces the whole ignore list: a mention whose title or text contains one, ignoring case, leaves every mention list and count, and new matches are hidden as they arrive. Pass every phrase you want to keep. `--clear-ignore` empties the list and brings the hidden mentions back |
-| `site delete <id>` | `--yes` | Deletes the site, its keywords and every mention they produced |
-| `site analyze` | `--url`, `--yes` | Generates a description. Human mode prints it to stdout alone; a pipe is machine mode and gets the JSON envelope, so pipe it with `REDREPLIER_FORCE_TTY=1` or read `.data.description` with `jq` |
+| Command            | Key flags                                                          | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site list`        |                                                                    | Every monitored site, its keyword counts, whether it has a description and how many phrases it ignores. Listing only reads                                                                                                                                                                                                                                                                                                                         |
+| `site get <id>`    |                                                                    | The site, its ignore list and its full keyword table with statuses                                                                                                                                                                                                                                                                                                                                                                                 |
+| `site create`      | `--url`, `--name`, `-k/--keyword`, `--description`, `--no-analyze` | Without `--description` the server scrapes the URL and spends one AI generation, so it confirms first. `--description @file` reads a file and `-` reads stdin. Keywords land `PENDING` until `keyword activate-pending` or a freed slot promotes them. `--no-analyze` sends `description: ""`, which skips the scrape and the AI generation. The site has no description, so its mentions stay unscored until `site update --description` adds one |
+| `site update <id>` | `--name`, `--description`, `--ignore`, `--clear-ignore`            | Existing mentions are not rescored. `--ignore` is repeatable, one word or phrase per flag (up to 100, 255 characters each), and replaces the whole ignore list: a mention whose title or text contains one, ignoring case, leaves every mention list and count, and new matches are hidden as they arrive. Pass every phrase you want to keep. `--clear-ignore` empties the list and brings the hidden mentions back                               |
+| `site delete <id>` | `--yes`                                                            | Deletes the site, its keywords and every mention they produced                                                                                                                                                                                                                                                                                                                                                                                     |
+| `site analyze`     | `--url`, `--yes`                                                   | Generates a description. Human mode prints it to stdout alone; a pipe is machine mode and gets the JSON envelope, so pipe it with `REDREPLIER_FORCE_TTY=1` or read `.data.description` with `jq`                                                                                                                                                                                                                                                   |
 
 A site with no description has its mentions left unscored, and `site list` says so with the command that fixes it:
 
@@ -207,38 +207,38 @@ $ redreplier site update ws_4f21… --ignore hiring --ignore "job post"
 
 ### keyword
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `keyword add <siteId> <keyword...>` | | Trimmed, lowercased and de-duplicated before sending, so the preview matches what the server stores |
-| `keyword edit <id>` | `--value` | Free and unlimited, and it keeps the paid slot. A case-only change is a no-op |
-| `keyword disable <id>` | | Stops collecting, keeps the mentions, never charges |
-| `keyword enable <id>` | | Lands `PENDING` when no slot is free. Never charges |
-| `keyword delete <id>` | `--yes` | Deletes every mention the keyword produced. Type DELETE to confirm |
-| `keyword activate-pending` | | Promotes pending keywords into free slots. Overflow stays pending |
-| `keyword plan` | `--count` | Read-only price preview. Without `--count` it prices activating every pending keyword in the workspace. `--count` is an account-wide total of active keywords, not an increment. Changing the plan happens in the web app |
-| `keyword usage` | | Keyword edits are unlimited on every current plan, and the output says that rather than drawing a meter |
+| Command                             | Key flags | Notes                                                                                                                                                                                                                     |
+| ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keyword add <siteId> <keyword...>` |           | Trimmed, lowercased and de-duplicated before sending, so the preview matches what the server stores                                                                                                                       |
+| `keyword edit <id>`                 | `--value` | Free and unlimited, and it keeps the paid slot. A case-only change is a no-op                                                                                                                                             |
+| `keyword disable <id>`              |           | Stops collecting, keeps the mentions, never charges                                                                                                                                                                       |
+| `keyword enable <id>`               |           | Lands `PENDING` when no slot is free. Never charges                                                                                                                                                                       |
+| `keyword delete <id>`               | `--yes`   | Deletes every mention the keyword produced. Type DELETE to confirm                                                                                                                                                        |
+| `keyword activate-pending`          |           | Promotes pending keywords into free slots. Overflow stays pending                                                                                                                                                         |
+| `keyword plan`                      | `--count` | Read-only price preview. Without `--count` it prices activating every pending keyword in the workspace. `--count` is an account-wide total of active keywords, not an increment. Changing the plan happens in the web app |
+| `keyword usage`                     |           | Keyword edits are unlimited on every current plan, and the output says that rather than drawing a meter                                                                                                                   |
 
 `keyword` also answers to `keywords` and `kw`.
 
 ### mention
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `mention list` | `--site`, `--status`, `--bucket`, `--include-low`, `--min-score`, `--keyword`, `--source`, `--sort`, `--from`, `--to`, `--limit`, `--offset`, `--all` | Repeat `--status`, `--bucket`, `--keyword` and `--source` for several values |
-| `mention count` | The same filters | `{"total": N}` in machine mode, the API payload unchanged |
-| `mention show <id>` | `--explain`, plus the filters | Pages the list to find the id, or fetches it through `explain` |
-| `mention status <id> <status>` | | `NEW`, `APPROVED` or `REJECTED`, case-insensitive. Reversible, so no confirmation |
-| `mention explain <id>` | | The first call generates and is slow, later calls are instant reads. An id the workspace does not have exits 4 with a not-found message |
-| `mention tail` | `--interval`, `--since`, `--exec`, `--approve-on-exec-success`, plus the filters | `--interval` has a floor of 30 s |
+| Command                        | Key flags                                                                                                                                             | Notes                                                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `mention list`                 | `--site`, `--status`, `--bucket`, `--include-low`, `--min-score`, `--keyword`, `--source`, `--sort`, `--from`, `--to`, `--limit`, `--offset`, `--all` | Repeat `--status`, `--bucket`, `--keyword` and `--source` for several values                                                            |
+| `mention count`                | The same filters                                                                                                                                      | `{"total": N}` in machine mode, the API payload unchanged                                                                               |
+| `mention show <id>`            | `--explain`, plus the filters                                                                                                                         | Pages the list to find the id, or fetches it through `explain`                                                                          |
+| `mention status <id> <status>` |                                                                                                                                                       | `NEW`, `APPROVED` or `REJECTED`, case-insensitive. Reversible, so no confirmation                                                       |
+| `mention explain <id>`         |                                                                                                                                                       | The first call generates and is slow, later calls are instant reads. An id the workspace does not have exits 4 with a not-found message |
+| `mention tail`                 | `--interval`, `--since`, `--exec`, `--approve-on-exec-success`, plus the filters                                                                      | `--interval` has a floor of 30 s                                                                                                        |
 
 Enums, in full:
 
-| Flag | Values |
-|---|---|
-| `--status` | `NEW`, `APPROVED`, `REJECTED` |
-| `--bucket` | `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH`, `VERY_HIGH` |
+| Flag       | Values                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| `--status` | `NEW`, `APPROVED`, `REJECTED`                                                                     |
+| `--bucket` | `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH`, `VERY_HIGH`                                                  |
 | `--source` | `REDDIT_POST`, `REDDIT_COMMENT`, `TWITTER`, `BLUESKY`, `HACKERNEWS`, `FACEBOOK`, `FACEBOOK_GROUP` |
-| `--sort` | `RELEVANCE`, `RECENT` |
+| `--sort`   | `RELEVANCE`, `RECENT`                                                                             |
 
 Two rows are hidden by default and both are surfaced in the footer when they could be biting: `REJECTED` mentions need `--status REJECTED`, and mentions below the site's minimum score need `--include-low`. `--limit` runs from 1 to 500 and is validated before the request. `--from` and `--to` filter ingestion time, not the time the thread was posted.
 
@@ -248,9 +248,9 @@ Two rows are hidden by default and both are surfaced in the footer when they cou
 
 ### alerts
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `alerts get` | | Whether alerts are on, the cadence, and the cadences this plan allows |
+| Command      | Key flags                      | Notes                                                                                                                    |
+| ------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `alerts get` |                                | Whether alerts are on, the cadence, and the cadences this plan allows                                                    |
 | `alerts set` | `--on` or `--off`, `--cadence` | `PUT /alert-settings` is a full replace, so the CLI reads the current cadence and resends it unless `--cadence` is given |
 
 ```
@@ -265,17 +265,17 @@ $ redreplier alerts get
 
 ### Everywhere else
 
-| Command | Key flags | Notes |
-|---|---|---|
-| `login` | `--token-stdin`, `--profile`, `--api-url`, `--name` | |
-| `logout` | `--profile`, `--all` | |
-| `whoami` | | Prints which source each of the token and the API URL came from |
-| `config list \| get \| set \| unset \| path` | | Reads and writes `config.json` |
-| `open [what]` | | `dashboard`, `keywords`, `leads` (also `mentions`), `alerts`, `subreddits`, `seo`, `tokens`, `billing`, `settings`, `workspaces` |
-| `doctor` | `--json` | Node version, files, permissions, token, API reachability, rate limit |
-| `completion <shell>` | | `bash`, `zsh`, `fish`, `powershell` |
-| `mcp` | `--client`, `--local`, `--install` | Prints or names the file for the MCP client config |
-| `api <method> <path>` | `-q/--query`, `-d/--data`, `-H/--header`, `-i/--include` | Raw authenticated request |
+| Command                                      | Key flags                                                | Notes                                                                                                                            |
+| -------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `login`                                      | `--token-stdin`, `--profile`, `--api-url`, `--name`      |                                                                                                                                  |
+| `logout`                                     | `--profile`, `--all`                                     |                                                                                                                                  |
+| `whoami`                                     |                                                          | Prints which source each of the token and the API URL came from                                                                  |
+| `config list \| get \| set \| unset \| path` |                                                          | Reads and writes `config.json`                                                                                                   |
+| `open [what]`                                |                                                          | `dashboard`, `keywords`, `leads` (also `mentions`), `alerts`, `subreddits`, `seo`, `tokens`, `billing`, `settings`, `workspaces` |
+| `doctor`                                     | `--json`                                                 | Node version, files, permissions, token, API reachability, rate limit                                                            |
+| `completion <shell>`                         |                                                          | `bash`, `zsh`, `fish`, `powershell`                                                                                              |
+| `mcp`                                        | `--client`, `--local`, `--install`                       | Prints or names the file for the MCP client config                                                                               |
+| `api <method> <path>`                        | `-q/--query`, `-d/--data`, `-H/--header`, `-i/--include` | Raw authenticated request                                                                                                        |
 
 `api` is the escape hatch. A command we have not written yet never blocks you:
 
@@ -293,21 +293,21 @@ Repeat `-q` with the same key for an array parameter. `-d @-` reads the body fro
 
 Accepted at any position.
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `-p, --profile <name>` | `current` | Credential profile |
-| `--json` | auto | Force machine mode |
-| `-q, --quiet` | false | No spinners, hints or notices |
-| `--no-color` | auto | Strip ANSI |
-| `--debug` | false | Request log to stderr, token redacted |
-| `--api-url <url>` | production | Override the base URL, for staging |
-| `--token <token>` | resolved | One-shot token, highest precedence |
-| `-y, --yes` | false | Skip confirmation prompts |
-| `--no-input` | auto | Never prompt; fail with exit 2 instead |
-| `--lang <code>` | unset | `en`, `fr`, `de`, `es`, `pt` |
-| `--full-ids` | false | Print identifiers in full instead of truncating |
-| `-V, --version` | | Prints `redreplier/0.2.0 node-v22.14.0 darwin-arm64` |
-| `-h, --help` | | `--help-all` adds the experimental commands |
+| Flag                   | Default    | Meaning                                              |
+| ---------------------- | ---------- | ---------------------------------------------------- |
+| `-p, --profile <name>` | `current`  | Credential profile                                   |
+| `--json`               | auto       | Force machine mode                                   |
+| `-q, --quiet`          | false      | No spinners, hints or notices                        |
+| `--no-color`           | auto       | Strip ANSI                                           |
+| `--debug`              | false      | Request log to stderr, token redacted                |
+| `--api-url <url>`      | production | Override the base URL, for staging                   |
+| `--token <token>`      | resolved   | One-shot token, highest precedence                   |
+| `-y, --yes`            | false      | Skip confirmation prompts                            |
+| `--no-input`           | auto       | Never prompt; fail with exit 2 instead               |
+| `--lang <code>`        | unset      | `en`, `fr`, `de`, `es`, `pt`                         |
+| `--full-ids`           | false      | Print identifiers in full instead of truncating      |
+| `-V, --version`        |            | Prints `redreplier/0.2.0 node-v22.14.0 darwin-arm64` |
+| `-h, --help`           |            | `--help-all` adds the experimental commands          |
 
 `--no-input` is implied when stdin is not a TTY.
 
@@ -345,20 +345,20 @@ Add `--json` to a list command and the available field names are printed to stde
 
 ## Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | Success |
-| 1 | Generic failure, including 5xx |
-| 2 | Usage error: bad flag, missing argument, unknown enum, prompt needed under `--no-input` |
-| 3 | Auth failure: 401, missing or malformed token, or `token_issuer_lost_access` when the member who created the key has left the workspace or was deactivated |
-| 4 | Not found: 404, or a mention that is not visible in this workspace |
-| 5 | Validation or other 400 |
-| 6 | Conflict: 409 |
-| 7 | Rate limited: 429 after retries |
-| 8 | Network failure or timeout |
-| 9 | Quota or plan limit: 402, no AI generations left, 403 `subscription_required` |
-| 10 | Permission denied: 403, the token is valid but not allowed to do this, including `workspace_access_denied` for a workspace the token does not belong to |
-| 130 | Interrupted with Ctrl-C |
+| Code | Meaning                                                                                                                                                    |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Success                                                                                                                                                    |
+| 1    | Generic failure, including 5xx                                                                                                                             |
+| 2    | Usage error: bad flag, missing argument, unknown enum, prompt needed under `--no-input`                                                                    |
+| 3    | Auth failure: 401, missing or malformed token, or `token_issuer_lost_access` when the member who created the key has left the workspace or was deactivated |
+| 4    | Not found: 404, or a mention that is not visible in this workspace                                                                                         |
+| 5    | Validation or other 400                                                                                                                                    |
+| 6    | Conflict: 409                                                                                                                                              |
+| 7    | Rate limited: 429 after retries                                                                                                                            |
+| 8    | Network failure or timeout                                                                                                                                 |
+| 9    | Quota or plan limit: 402, no AI generations left, 403 `subscription_required`                                                                              |
+| 10   | Permission denied: 403, the token is valid but not allowed to do this, including `workspace_access_denied` for a workspace the token does not belong to    |
+| 130  | Interrupted with Ctrl-C                                                                                                                                    |
 
 Exit 3 means get a working token. Exit 10 means the token works and someone with more access has to act; retrying from this machine changes nothing.
 
@@ -385,11 +385,11 @@ Base URL resolution, highest first: `--api-url`, `REDREPLIER_API_URL`, the profi
 
 `config` keys:
 
-| Key | Meaning |
-|---|---|
-| `defaultSite` | Default for `--site` |
-| `language` | Default `x-language` header |
-| `updateCheck` | Set false to turn off the daily version check |
+| Key           | Meaning                                                                                                                          |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `defaultSite` | Default for `--site`                                                                                                             |
+| `language`    | Default `x-language` header                                                                                                      |
+| `updateCheck` | Set false to turn off the daily version check                                                                                    |
 | `workspaceId` | Stored, but not yet sent as the `X-Workspace-Id` header. An API token belongs to one workspace, so use one profile per workspace |
 
 ```bash
@@ -403,19 +403,19 @@ Run `redreplier doctor` when something is off. It checks the Node version, both 
 
 ## Environment variables
 
-| Variable | Meaning |
-|---|---|
-| `REDREPLIER_API_TOKEN` | API token. Read first |
-| `REDREPLIER_API_KEY` | Same thing, accepted for compatibility with the MCP server and skills |
-| `REDREPLIER_API_URL` | Base URL. Defaults to `https://ai.redreplier.com/ai-app/api/v1` |
-| `REDREPLIER_PROFILE` | Profile name |
-| `REDREPLIER_DEBUG` | Set to `1` for the request log on stderr |
-| `REDREPLIER_JSON` | Set to `1` to force machine output |
-| `REDREPLIER_FORCE_TTY` | Set to `1` to keep human output when piped |
-| `REDREPLIER_NO_UPDATE_CHECK` | Set to any value to skip the daily registry check |
-| `REDREPLIER_INSTALL_DIR` | Destination for the curl installer. Defaults to `~/.local/bin` |
-| `NO_COLOR`, `FORCE_COLOR` | Honoured as usual |
-| `CI` | When set, machine output and no update check |
+| Variable                     | Meaning                                                               |
+| ---------------------------- | --------------------------------------------------------------------- |
+| `REDREPLIER_API_TOKEN`       | API token. Read first                                                 |
+| `REDREPLIER_API_KEY`         | Same thing, accepted for compatibility with the MCP server and skills |
+| `REDREPLIER_API_URL`         | Base URL. Defaults to `https://ai.redreplier.com/ai-app/api/v1`       |
+| `REDREPLIER_PROFILE`         | Profile name                                                          |
+| `REDREPLIER_DEBUG`           | Set to `1` for the request log on stderr                              |
+| `REDREPLIER_JSON`            | Set to `1` to force machine output                                    |
+| `REDREPLIER_FORCE_TTY`       | Set to `1` to keep human output when piped                            |
+| `REDREPLIER_NO_UPDATE_CHECK` | Set to any value to skip the daily registry check                     |
+| `REDREPLIER_INSTALL_DIR`     | Destination for the curl installer. Defaults to `~/.local/bin`        |
+| `NO_COLOR`, `FORCE_COLOR`    | Honoured as usual                                                     |
+| `CI`                         | When set, machine output and no update check                          |
 
 Both token spellings work and `doctor` names the one in use. There is no third spelling; if you find one in older docs, it is wrong.
 

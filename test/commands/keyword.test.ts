@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Keyword, KeywordStatus, Website } from '../../src/api/types.js';
+import type * as Core from '../../src/core/index.js';
 
 const state = vi.hoisted(() => ({ typed: 'DELETE' }));
 
@@ -20,7 +21,7 @@ vi.mock('../../src/api/client.js', () => ({
 }));
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return {
     ...actual,
     promptText: async () => state.typed,
@@ -29,14 +30,8 @@ vi.mock('../../src/core/index.js', async (importOriginal) => {
 
 const client = await import('../../src/api/client.js');
 const { initOutput } = await import('../../src/core/index.js');
-const {
-  collectKeyword,
-  findKeyword,
-  formatMoney,
-  normalizeKeyword,
-  normalizeKeywords,
-  registerKeywordCommands,
-} = await import('../../src/commands/keyword.js');
+const { collectKeyword, findKeyword, formatMoney, normalizeKeyword, normalizeKeywords, registerKeywordCommands } =
+  await import('../../src/commands/keyword.js');
 
 let stdout = '';
 
@@ -51,8 +46,7 @@ const build = (): Command => {
 
 const run = (argv: string[]): Promise<unknown> => build().parseAsync(argv, { from: 'user' });
 
-const payload = (): { data: unknown; meta?: Record<string, unknown> } =>
-  JSON.parse(stdout) as { data: unknown; meta?: Record<string, unknown> };
+const payload = (): { data: unknown; meta?: Record<string, unknown> } => JSON.parse(stdout) as { data: unknown; meta?: Record<string, unknown> };
 
 const keyword = (id: string, value: string, status: KeywordStatus = 'ACTIVE'): Keyword => ({
   id,
@@ -147,17 +141,13 @@ describe('the keyword command tree', () => {
       'usage',
     ]);
     expect(command?.aliases()).toEqual(expect.arrayContaining(['keywords', 'kw']));
-    expect(
-      command?.commands.find((entry) => entry.name() === 'delete')?.aliases(),
-    ).toContain('rm');
+    expect(command?.commands.find((entry) => entry.name() === 'delete')?.aliases()).toContain('rm');
   });
 });
 
 describe('keyword add', () => {
   it('normalises the keywords before sending them', async () => {
-    vi.mocked(client.addKeywords).mockResolvedValue(
-      site([keyword('kw_1', 'social listening'), keyword('kw_2', 'reddit leads', 'PENDING')]),
-    );
+    vi.mocked(client.addKeywords).mockResolvedValue(site([keyword('kw_1', 'social listening'), keyword('kw_2', 'reddit leads', 'PENDING')]));
 
     await run(['keyword', 'add', 'ws_1', 'Social Listening', ' social listening ', 'Reddit Leads']);
 
@@ -169,9 +159,7 @@ describe('keyword add', () => {
 
   it('names the pending keyword and the upgrade command in human mode', async () => {
     initOutput({ isTTY: true, env: {}, command: 'keyword.add' });
-    vi.mocked(client.addKeywords).mockResolvedValue(
-      site([keyword('kw_1', 'social listening'), keyword('kw_2', 'reddit leads', 'PENDING')]),
-    );
+    vi.mocked(client.addKeywords).mockResolvedValue(site([keyword('kw_1', 'social listening'), keyword('kw_2', 'reddit leads', 'PENDING')]));
 
     await run(['keyword', 'add', 'ws_1', 'social listening', 'reddit leads']);
 

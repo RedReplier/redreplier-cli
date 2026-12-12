@@ -45,7 +45,7 @@ export function assertCadence(value: string): number {
   if (!Number.isInteger(minutes) || !(ALERT_CADENCES as readonly number[]).includes(minutes)) {
     throw usageError(
       `--cadence must be one of ${ALERT_CADENCES.join(', ')} minutes, got "${value}"`,
-      'the server rejects anything else with a generic 400',
+      'the server rejects anything else with a generic 400'
     );
   }
   return minutes;
@@ -53,14 +53,8 @@ export function assertCadence(value: string): number {
 
 export function assertMinScore(value: string): number {
   const score = Number(value);
-  if (
-    !Number.isInteger(score) ||
-    score < MEAN_MARKETER_MIN_SCORE ||
-    score > MEAN_MARKETER_MAX_SCORE
-  ) {
-    throw usageError(
-      `--min-score must be a whole number between ${MEAN_MARKETER_MIN_SCORE} and ${MEAN_MARKETER_MAX_SCORE}, got "${value}"`,
-    );
+  if (!Number.isInteger(score) || score < MEAN_MARKETER_MIN_SCORE || score > MEAN_MARKETER_MAX_SCORE) {
+    throw usageError(`--min-score must be a whole number between ${MEAN_MARKETER_MIN_SCORE} and ${MEAN_MARKETER_MAX_SCORE}, got "${value}"`);
   }
   return score;
 }
@@ -113,17 +107,11 @@ async function runAlertsSet(options: AlertsSetOptions): Promise<void> {
   const current = await withProgress('Reading alert settings…', getAlertSettings);
 
   if (cadence !== undefined && !current.availableCadences.includes(cadence)) {
-    warn(
-      `${formatCadence(cadence)} is not in this plan's cadences (${current.availableCadences.join(
-        ', ',
-      )}), so the server may refuse it.`,
-    );
+    warn(`${formatCadence(cadence)} is not in this plan's cadences (${current.availableCadences.join(', ')}), so the server may refuse it.`);
   }
 
   const cadenceMinutes = cadence ?? current.cadenceMinutes;
-  const settings = await withProgress('Saving alert settings…', () =>
-    updateAlertSettings({ enabled: options.on === true, cadenceMinutes }),
-  );
+  const settings = await withProgress('Saving alert settings…', () => updateAlertSettings({ enabled: options.on === true, cadenceMinutes }));
 
   if (isMachine()) {
     printResult('alerts.set', settings);
@@ -133,9 +121,7 @@ async function runAlertsSet(options: AlertsSetOptions): Promise<void> {
   success(
     settings.enabled
       ? `Alerts on every ${formatCadence(settings.cadenceMinutes)}`
-      : `Alerts off (cadence ${cadence === undefined ? 'kept at' : 'set to'} ${formatCadence(
-          settings.cadenceMinutes,
-        )})`,
+      : `Alerts off (cadence ${cadence === undefined ? 'kept at' : 'set to'} ${formatCadence(settings.cadenceMinutes)})`
   );
   if (cadence === undefined) {
     hint('PUT /alert-settings is a full replace, so the current cadence was read and resent.');
@@ -143,10 +129,7 @@ async function runAlertsSet(options: AlertsSetOptions): Promise<void> {
 }
 
 export function registerAlertCommands(program: Command): void {
-  const alerts = program
-    .command('alerts')
-    .alias('alert')
-    .description('email alert cadence for new mentions');
+  const alerts = program.command('alerts').alias('alert').description('email alert cadence for new mentions');
 
   alerts
     .command('get')
@@ -212,15 +195,10 @@ async function runMeanMarketerConfigSet(options: MeanMarketerSetOptions): Promis
   if (options.profanity !== undefined) body.profanity = options.profanity;
 
   if (Object.keys(body).length === 0) {
-    throw usageError(
-      'Nothing to change.',
-      'Pass at least one of --on, --off, --min-score, --site, --profanity or --no-profanity',
-    );
+    throw usageError('Nothing to change.', 'Pass at least one of --on, --off, --min-score, --site, --profanity or --no-profanity');
   }
 
-  const config = await withProgress('Saving mean marketer config…', () =>
-    updateMeanMarketerConfig(body),
-  );
+  const config = await withProgress('Saving mean marketer config…', () => updateMeanMarketerConfig(body));
 
   if (isMachine()) {
     printResult('mean-marketer.config.set', config, { experimental: true });
@@ -250,7 +228,7 @@ function printPollResult(result: MeanMarketerPollResult): void {
         ['triaged', result.previous.triaged ? 'yes' : 'no'],
         ['outstanding', `${result.previous.hoursOutstanding}h`],
       ],
-      '    ',
+      '    '
     );
   }
 
@@ -266,7 +244,7 @@ function printPollResult(result: MeanMarketerPollResult): void {
         ['score', result.opportunity.relevanceScore === null ? '—' : String(result.opportunity.relevanceScore)],
         ['url', result.opportunity.url ?? '—'],
       ],
-      '    ',
+      '    '
     );
     if (result.opportunity.relevanceReason) {
       print('');
@@ -309,10 +287,7 @@ async function runMeanMarketerReset(): Promise<void> {
 }
 
 export function registerMeanMarketerCommands(program: Command): void {
-  const meanMarketer = program
-    .command('mean-marketer', { hidden: true })
-    .alias('mm')
-    .description(`nag yourself into replying (${EXPERIMENTAL})`);
+  const meanMarketer = program.command('mean-marketer', { hidden: true }).alias('mm').description(`nag yourself into replying (${EXPERIMENTAL})`);
 
   const config = meanMarketer
     .command('config')
@@ -326,10 +301,7 @@ export function registerMeanMarketerCommands(program: Command): void {
     .description('change the mean marketer config')
     .option('--on', 'enable it')
     .option('--off', 'disable it')
-    .option(
-      '--min-score <n>',
-      `only nag about mentions scoring this or higher, ${MEAN_MARKETER_MIN_SCORE} to ${MEAN_MARKETER_MAX_SCORE}`,
-    )
+    .option('--min-score <n>', `only nag about mentions scoring this or higher, ${MEAN_MARKETER_MIN_SCORE} to ${MEAN_MARKETER_MAX_SCORE}`)
     .option('--site <id>', 'restrict it to one site, or "none" for every site')
     .option('--profanity', 'allow profanity')
     .option('--no-profanity', 'keep it clean')

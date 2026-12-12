@@ -1,35 +1,16 @@
-export const MENTION_SOURCES = [
-  'REDDIT_POST',
-  'REDDIT_COMMENT',
-  'TWITTER',
-  'BLUESKY',
-  'HACKERNEWS',
-  'FACEBOOK',
-  'FACEBOOK_GROUP',
-] as const;
+export const MENTION_SOURCES = ['REDDIT_POST', 'REDDIT_COMMENT', 'TWITTER', 'BLUESKY', 'HACKERNEWS', 'FACEBOOK', 'FACEBOOK_GROUP'] as const;
 export type MentionSource = (typeof MENTION_SOURCES)[number];
 
 export const MENTION_STATUSES = ['NEW', 'APPROVED', 'REJECTED'] as const;
 export type MentionStatus = (typeof MENTION_STATUSES)[number];
 
-export const RELEVANCE_BUCKETS = [
-  'VERY_LOW',
-  'LOW',
-  'MEDIUM',
-  'HIGH',
-  'VERY_HIGH',
-] as const;
+export const RELEVANCE_BUCKETS = ['VERY_LOW', 'LOW', 'MEDIUM', 'HIGH', 'VERY_HIGH'] as const;
 export type RelevanceBucket = (typeof RELEVANCE_BUCKETS)[number];
 
 export const MENTION_SORTS = ['RELEVANCE', 'RECENT'] as const;
 export type MentionSort = (typeof MENTION_SORTS)[number];
 
-export const KEYWORD_STATUSES = [
-  'PENDING',
-  'ACTIVE',
-  'DISABLED',
-  'SUSPENDED',
-] as const;
+export const KEYWORD_STATUSES = ['PENDING', 'ACTIVE', 'DISABLED', 'SUSPENDED'] as const;
 export type KeywordStatus = (typeof KEYWORD_STATUSES)[number];
 
 export const ALERT_CADENCES = [15, 30, 60, 120, 180, 240, 720, 1440] as const;

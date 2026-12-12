@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { KeywordStatus, Website } from '../../src/api/types.js';
 import type { ResolvedProfile, StoredProfile } from '../../src/core/index.js';
+import type * as Core from '../../src/core/index.js';
 
 const state = vi.hoisted(() => ({
   globals: {} as Record<string, unknown>,
@@ -24,7 +25,7 @@ vi.mock('../../src/api/client.js', () => ({
 }));
 
 vi.mock('../../src/core/index.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../src/core/index.js')>();
+  const actual = await importOriginal<typeof Core>();
   return {
     ...actual,
     configureHttp: (options: unknown) => {
@@ -34,15 +35,13 @@ vi.mock('../../src/core/index.js', async (importOriginal) => {
     getLastRateLimit: () => state.rateLimit,
     getProfile: (name: string) => state.stored[name],
     isDebugEnabled: () => false,
-    listProfiles: () =>
-      Object.keys(state.stored).map((name) => ({ name, current: name === 'default' })),
+    listProfiles: () => Object.keys(state.stored).map((name) => ({ name, current: name === 'default' })),
     openUrl: (url: string) => {
       state.opened.push(url);
       return true;
     },
     profileDefaults: () => ({}),
-    promptConfirm: async (_message: string, options: { assumeYes?: boolean } = {}) =>
-      options.assumeYes === true ? true : state.confirmed,
+    promptConfirm: async (_message: string, options: { assumeYes?: boolean } = {}) => (options.assumeYes === true ? true : state.confirmed),
     promptHidden: async () => state.typed,
     resolveApiUrl: () => ({ url: 'https://ai.redreplier.com/ai-app/api/v1', source: 'default' }),
     resolveLanguage: () => undefined,
@@ -167,10 +166,7 @@ describe('login', () => {
 
   it('stores the profile and reports what the token can see', async () => {
     state.globals = { token: 'redreplier_ab12cd34ef' };
-    state.websites = [
-      site('ws_1', 'acme.com', ['ACTIVE', 'ACTIVE', 'PENDING']),
-      site('ws_2', 'acmedocs.io', ['ACTIVE']),
-    ];
+    state.websites = [site('ws_1', 'acme.com', ['ACTIVE', 'ACTIVE', 'PENDING']), site('ws_2', 'acmedocs.io', ['ACTIVE'])];
 
     await run(['login', '--name', 'personal']);
 

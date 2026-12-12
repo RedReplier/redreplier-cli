@@ -13,13 +13,7 @@ import {
   previewActivatePendingKeywords,
   previewKeywordBilling,
 } from '../api/client.js';
-import {
-  MAX_KEYWORD_LENGTH,
-  MENTION_STATUSES,
-  type Keyword,
-  type KeywordBillingPreview,
-  type Website,
-} from '../api/types.js';
+import { MAX_KEYWORD_LENGTH, MENTION_STATUSES, type Keyword, type KeywordBillingPreview, type Website } from '../api/types.js';
 import {
   CliError,
   ExitCode,
@@ -48,9 +42,7 @@ export function normalizeKeyword(value: string): string {
   const keyword = value.trim().toLowerCase();
   if (keyword === '') throw usageError('A keyword cannot be empty');
   if (keyword.length > MAX_KEYWORD_LENGTH) {
-    throw usageError(
-      `"${keyword.slice(0, 32)}…" is ${keyword.length} characters, the limit is ${MAX_KEYWORD_LENGTH}`,
-    );
+    throw usageError(`"${keyword.slice(0, 32)}…" is ${keyword.length} characters, the limit is ${MAX_KEYWORD_LENGTH}`);
   }
   return keyword;
 }
@@ -59,10 +51,7 @@ export function normalizeKeywords(values: readonly string[]): string[] {
   return [...new Set(values.map(normalizeKeyword))];
 }
 
-export const collectKeyword = (value: string, previous: string[] = []): string[] => [
-  ...previous,
-  normalizeKeyword(value),
-];
+export const collectKeyword = (value: string, previous: string[] = []): string[] => [...previous, normalizeKeyword(value)];
 
 export function formatMoney(value: number): string {
   return `$${value.toFixed(2)}`;
@@ -104,10 +93,7 @@ async function locate(id: string): Promise<KeywordLocation> {
   const { websites } = await withProgress('Loading keywords…', listWebsites);
   const found = findKeyword(websites, id);
   if (!found) {
-    throw notFoundError(
-      `No keyword with id "${id}" in this workspace`,
-      `list them with: ${PRODUCT.binName} site list`,
-    );
+    throw notFoundError(`No keyword with id "${id}" in this workspace`, `list them with: ${PRODUCT.binName} site list`);
   }
   return found;
 }
@@ -116,9 +102,7 @@ function pendingNote(website: Website): void {
   const pending = website.keywords.filter((keyword) => keyword.status === 'PENDING').length;
   if (pending === 0) return;
   print('');
-  print(
-    `${pending} pending on this site. Price activating every pending keyword in the workspace: ${PRODUCT.binName} keyword plan`,
-  );
+  print(`${pending} pending on this site. Price activating every pending keyword in the workspace: ${PRODUCT.binName} keyword plan`);
 }
 
 async function runAdd(siteId: string, values: string[]): Promise<void> {
@@ -211,11 +195,7 @@ async function runDelete(id: string, options: { yes?: boolean }): Promise<void> 
   });
 
   if (options.yes !== true) {
-    warn(
-      `Deleting "${keyword.value}" also deletes the ${total} mention${
-        total === 1 ? '' : 's'
-      } it produced. There is no undo and no refund.`,
-    );
+    warn(`Deleting "${keyword.value}" also deletes the ${total} mention${total === 1 ? '' : 's'} it produced. There is no undo and no refund.`);
     hint(`To pause instead, keeping the mentions: ${PRODUCT.binName} keyword disable ${keyword.id}`);
     const typed = await promptText('Type DELETE to confirm', {
       hint: 'Pass --yes to delete without typing DELETE',
@@ -245,23 +225,11 @@ async function runActivatePending(): Promise<void> {
     return;
   }
 
-  const active = websites.reduce(
-    (total, website) => total + website.keywords.filter((keyword) => keyword.status === 'ACTIVE').length,
-    0,
-  );
-  const pending = websites.reduce(
-    (total, website) => total + website.keywords.filter((keyword) => keyword.status === 'PENDING').length,
-    0,
-  );
+  const active = websites.reduce((total, website) => total + website.keywords.filter((keyword) => keyword.status === 'ACTIVE').length, 0);
+  const pending = websites.reduce((total, website) => total + website.keywords.filter((keyword) => keyword.status === 'PENDING').length, 0);
 
-  success(`${active} active keyword${active === 1 ? '' : 's'} across ${websites.length} site${
-    websites.length === 1 ? '' : 's'
-  }`);
-  print(
-    pending === 0
-      ? 'Nothing left pending. This never charges.'
-      : `${pending} still pending, there was no free slot. This never charges.`,
-  );
+  success(`${active} active keyword${active === 1 ? '' : 's'} across ${websites.length} site${websites.length === 1 ? '' : 's'}`);
+  print(pending === 0 ? 'Nothing left pending. This never charges.' : `${pending} still pending, there was no free slot. This never charges.`);
   if (pending > 0) hint(`price an upgrade: ${PRODUCT.binName} keyword plan`);
 }
 
@@ -271,11 +239,9 @@ function printPlan(preview: KeywordBillingPreview): void {
     [
       [
         `${preview.currentPlanName ?? 'no plan'}  ${formatMoney(preview.currentMonthlyPrice)}/mo`,
-        `${preview.targetPlanName ?? 'no plan'}  ${formatMoney(preview.targetMonthlyPrice)}/mo  (${
-          preview.targetKeywords
-        } keywords)`,
+        `${preview.targetPlanName ?? 'no plan'}  ${formatMoney(preview.targetMonthlyPrice)}/mo  (${preview.targetKeywords} keywords)`,
       ],
-    ],
+    ]
   );
   print('');
   printKeyValues([
@@ -297,12 +263,10 @@ async function runPlan(options: { count?: string }): Promise<void> {
     if (!Number.isInteger(desiredKeywordCount) || desiredKeywordCount < 1) {
       throw usageError(
         `--count must be a whole number of 1 or more, got "${options.count}"`,
-        '--count is the account-wide total of active keywords you want, not how many to add',
+        '--count is the account-wide total of active keywords you want, not how many to add'
       );
     }
-    preview = await withProgress('Pricing that keyword count…', () =>
-      previewKeywordBilling({ desiredKeywordCount }),
-    );
+    preview = await withProgress('Pricing that keyword count…', () => previewKeywordBilling({ desiredKeywordCount }));
   }
 
   if (isMachine()) {
@@ -334,11 +298,7 @@ async function runUsage(): Promise<void> {
 }
 
 export function registerKeywordCommands(program: Command): void {
-  const keyword = program
-    .command('keyword')
-    .alias('keywords')
-    .alias('kw')
-    .description('keywords a site listens for');
+  const keyword = program.command('keyword').alias('keywords').alias('kw').description('keywords a site listens for');
 
   keyword
     .command('add <siteId> <keyword...>')

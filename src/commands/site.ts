@@ -3,15 +3,7 @@ import { resolve as resolvePath } from 'node:path';
 
 import type { Command } from 'commander';
 
-import {
-  analyzeWebsiteDescription,
-  countMentions,
-  createWebsite,
-  deleteWebsite,
-  getWebsite,
-  listWebsites,
-  updateWebsite,
-} from '../api/client.js';
+import { analyzeWebsiteDescription, countMentions, createWebsite, deleteWebsite, getWebsite, listWebsites, updateWebsite } from '../api/client.js';
 import {
   MAX_IGNORED_KEYWORD_LENGTH,
   MAX_IGNORED_KEYWORDS,
@@ -63,9 +55,7 @@ export function keywordCounts(website: Website): Record<KeywordStatus, number> {
 
 export function describeKeywords(website: Website): string {
   const counts = keywordCounts(website);
-  const parts = STATUS_ORDER.filter((status) => counts[status] > 0).map(
-    (status) => `${counts[status]} ${status.toLowerCase()}`,
-  );
+  const parts = STATUS_ORDER.filter((status) => counts[status] > 0).map((status) => `${counts[status]} ${status.toLowerCase()}`);
   return parts.length === 0 ? 'none' : parts.join(', ');
 }
 
@@ -75,10 +65,7 @@ export function assertWebsiteUrl(value: string, flag = '--url'): string {
   try {
     parsed = new URL(text);
   } catch {
-    throw usageError(
-      `${flag} must be a full URL, got "${value}"`,
-      `${PRODUCT.binName} site create --url https://acme.com`,
-    );
+    throw usageError(`${flag} must be a full URL, got "${value}"`, `${PRODUCT.binName} site create --url https://acme.com`);
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     throw usageError(`${flag} must be an http or https URL, got "${value}"`);
@@ -94,17 +81,12 @@ export const collectIgnored = (value: string, previous: string[] = []): string[]
   const text = value.trim();
   if (text === '') throw usageError('--ignore needs a word or phrase, got an empty value');
   if (text.length > MAX_IGNORED_KEYWORD_LENGTH) {
-    throw usageError(
-      `--ignore "${text}" is ${text.length} characters, the limit is ${MAX_IGNORED_KEYWORD_LENGTH}`,
-    );
+    throw usageError(`--ignore "${text}" is ${text.length} characters, the limit is ${MAX_IGNORED_KEYWORD_LENGTH}`);
   }
   return [...previous, text];
 };
 
-export function resolveIgnoredKeywords(
-  ignore: readonly string[],
-  clearIgnore: boolean,
-): string[] | undefined {
+export function resolveIgnoredKeywords(ignore: readonly string[], clearIgnore: boolean): string[] | undefined {
   if (clearIgnore && ignore.length > 0) {
     throw usageError('Pass --ignore or --clear-ignore, not both.');
   }
@@ -127,9 +109,7 @@ export async function readDescription(value: string): Promise<string> {
   const source = value === '-' ? await readStdin() : value.startsWith('@') ? await readTextFile(value.slice(1)) : value;
   const description = source.trim();
   if (description.length > MAX_WEBSITE_DESCRIPTION_LENGTH) {
-    throw usageError(
-      `--description is ${description.length} characters, the limit is ${MAX_WEBSITE_DESCRIPTION_LENGTH}`,
-    );
+    throw usageError(`--description is ${description.length} characters, the limit is ${MAX_WEBSITE_DESCRIPTION_LENGTH}`);
   }
   return description;
 }
@@ -201,7 +181,7 @@ async function runList(): Promise<void> {
   const pending = websites.reduce((total, website) => total + keywordCounts(website).PENDING, 0);
   if (pending > 0) {
     hint(
-      `${pending} keyword${pending === 1 ? '' : 's'} PENDING. Fill free slots: ${PRODUCT.binName} keyword activate-pending, or price an upgrade: ${PRODUCT.binName} keyword plan`,
+      `${pending} keyword${pending === 1 ? '' : 's'} PENDING. Fill free slots: ${PRODUCT.binName} keyword activate-pending, or price an upgrade: ${PRODUCT.binName} keyword plan`
     );
   }
 }
@@ -219,16 +199,10 @@ async function runGet(id: string): Promise<void> {
     ['domain', website.domain],
     ['url', website.url],
     ['name', website.name || '—'],
-    [
-      'description',
-      website.description ? `${website.description.length} characters` : 'missing, mentions are not scored',
-    ],
+    ['description', website.description ? `${website.description.length} characters` : 'missing, mentions are not scored'],
     ['keywords', describeKeywords(website)],
     ['ignored', describeIgnored(website)],
-    [
-      'created',
-      website.createdAt ? formatAbsolute(new Date(website.createdAt), { timezone: 'UTC' }) : '—',
-    ],
+    ['created', website.createdAt ? formatAbsolute(new Date(website.createdAt), { timezone: 'UTC' }) : '—'],
   ]);
 
   if (website.keywords.length > 0) {
@@ -254,8 +228,7 @@ interface CreateOptions {
 async function runCreate(options: CreateOptions): Promise<void> {
   const url = assertWebsiteUrl(options.url);
   const keywords = normalizeKeywords(options.keyword);
-  const description =
-    options.description === undefined ? undefined : await readDescription(options.description);
+  const description = options.description === undefined ? undefined : await readDescription(options.description);
 
   let body: Parameters<typeof createWebsite>[0];
 
@@ -263,14 +236,10 @@ async function runCreate(options: CreateOptions): Promise<void> {
     body = { url, keywords, description, ...(options.name ? { name: options.name } : {}) };
   } else if (options.analyze === false) {
     body = { url, keywords, description: '', ...(options.name ? { name: options.name } : {}) };
-    warn(
-      '--no-analyze skips the paid AI analysis. Mentions stay unscored until you add a description with site update.',
-    );
+    warn('--no-analyze skips the paid AI analysis. Mentions stay unscored until you add a description with site update.');
   } else {
     const domain = new URL(url).hostname;
-    warn(
-      `No --description given. The server will scrape ${domain} and spend one AI generation from this month’s quota.`,
-    );
+    warn(`No --description given. The server will scrape ${domain} and spend one AI generation from this month’s quota.`);
     if (!isMachine()) {
       const proceed = await promptConfirm('Continue?', {
         assumeYes: options.yes === true,
@@ -290,20 +259,13 @@ async function runCreate(options: CreateOptions): Promise<void> {
 
   success(`Created ${formatId(website.id)}  ${website.domain}`);
   printKeyValues([
-    [
-      'description',
-      website.description
-        ? `${description === undefined ? 'generated' : 'stored'} (${website.description.length} chars)`
-        : 'missing',
-    ],
+    ['description', website.description ? `${description === undefined ? 'generated' : 'stored'} (${website.description.length} chars)` : 'missing'],
     ['keywords', describeKeywords(website)],
   ]);
 
   if (!website.description && options.analyze !== false) {
     print('');
-    failure(
-      'Description generation failed. Mentions will be unscored ("Scoring skipped: website description missing").',
-    );
+    failure('Description generation failed. Mentions will be unscored ("Scoring skipped: website description missing").');
     hint(`retry: ${PRODUCT.binName} site analyze --url ${website.url}`);
   }
 
@@ -360,7 +322,7 @@ async function runDelete(id: string, options: { yes?: boolean }): Promise<void> 
     print(
       `This deletes ${website.domain}, its ${website.keywords.length} keyword${
         website.keywords.length === 1 ? '' : 's'
-      } and ${total} collected mention${total === 1 ? '' : 's'}.`,
+      } and ${total} collected mention${total === 1 ? '' : 's'}.`
     );
     const typed = await promptText('Type the domain to confirm', {
       hint: `Pass --yes to delete without typing the domain`,
@@ -386,7 +348,7 @@ async function runAnalyze(options: { url: string; yes?: boolean }): Promise<void
   const url = assertWebsiteUrl(options.url);
 
   warn(
-    'This spends one AI generation from this month’s quota unless a precomputed description exists for the domain. A failed generation is refunded.',
+    'This spends one AI generation from this month’s quota unless a precomputed description exists for the domain. A failed generation is refunded.'
   );
   if (!isMachine()) {
     const proceed = await promptConfirm('Continue?', {
@@ -396,9 +358,7 @@ async function runAnalyze(options: { url: string; yes?: boolean }): Promise<void
     if (!proceed) throw new CliError('Cancelled.', { exitCode: ExitCode.CANCELLED });
   }
 
-  const { description } = await withProgress('Analysing…', () =>
-    analyzeWebsiteDescription({ url }),
-  );
+  const { description } = await withProgress('Analysing…', () => analyzeWebsiteDescription({ url }));
 
   if (isMachine()) {
     printResult('site.analyze', { description });
@@ -406,16 +366,11 @@ async function runAnalyze(options: { url: string; yes?: boolean }): Promise<void
   }
 
   process.stdout.write(`${description}\n`);
-  hint(
-    `store it: ${envVar('FORCE_TTY')}=1 ${PRODUCT.binName} site analyze --url ${url} | ${PRODUCT.binName} site update <id> --description -`,
-  );
+  hint(`store it: ${envVar('FORCE_TTY')}=1 ${PRODUCT.binName} site analyze --url ${url} | ${PRODUCT.binName} site update <id> --description -`);
 }
 
 export function registerSiteCommands(program: Command): void {
-  const site = program
-    .command('site')
-    .alias('sites')
-    .description('monitored websites and their keywords');
+  const site = program.command('site').alias('sites').description('monitored websites and their keywords');
 
   site
     .command('list')
@@ -450,12 +405,7 @@ export function registerSiteCommands(program: Command): void {
     .description('rename a site, replace its description or set its ignore list')
     .option('--name <name>', 'new label for the site')
     .option('--description <text>', 'new description; @file reads a file, - reads stdin')
-    .option(
-      '--ignore <phrase>',
-      'word or phrase whose mentions to hide, repeatable; replaces the whole ignore list',
-      collectIgnored,
-      [] as string[],
-    )
+    .option('--ignore <phrase>', 'word or phrase whose mentions to hide, repeatable; replaces the whole ignore list', collectIgnored, [] as string[])
     .option('--clear-ignore', 'empty the ignore list and bring hidden mentions back')
     .action(async (id: string, options: UpdateOptions) => {
       await runUpdate(id, options);
